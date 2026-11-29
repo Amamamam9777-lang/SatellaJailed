@@ -19,14 +19,19 @@ struct SatellaView: View {
         Button {
             model.isShowing = true
         } label: {
-            Color(red: 0.80, green: 0.63, blue: 0.87)
-                .mask { SatellaShapeView() }
-                .contentShape(Circle())
+            ZStack {
+                Circle()
+                    .fill(Color(red: 0.80, green: 0.63, blue: 0.87).opacity(0.96))
+                    .shadow(color: Color.purple.opacity(0.28), radius: 7, y: 2)
+                SatellaShapeView()
+                    .padding(6)
+            }
+            .contentShape(Circle())
         }
         .buttonStyle(.plain)
         .frame(width: 33, height: 33)
         .fullScreenCover(isPresented: $model.isShowing) {
-            PurchaseBannerView(isShowing: $model.isShowing)
+            ShopMenuView(isShowing: $model.isShowing)
                 .preferredColorScheme(.dark)
                 .background(Color.clear.ignoresSafeArea())
                 .modifier(TransparentPreviewPresentation())
@@ -34,8 +39,7 @@ struct SatellaView: View {
     }
 }
 
-/// Makes the full-screen presentation transparent so SwiftUI does not draw
-/// the extra dark rounded sheet container behind the custom glass card.
+/// Keeps the overlay transparent outside its own shop surface.
 @available(iOS 15, *)
 private struct TransparentPreviewPresentation: ViewModifier {
     func body(content: Content) -> some View {
