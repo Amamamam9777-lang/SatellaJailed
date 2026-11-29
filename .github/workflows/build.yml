@@ -62,6 +62,7 @@ jobs:
             Tweak/Sources/SatellaJailed/Views/SatellaController.swift \
             Tweak/Sources/SatellaJailed/Views/SatellaView.swift \
             Tweak/Sources/SatellaJailed/Views/PurchaseBannerView.swift \
+            Tweak/Sources/SatellaJailed/Views/ShopMenuView.swift \
             "$BUILD_DIR/load.o" \
             -framework UIKit \
             -framework SwiftUI \
