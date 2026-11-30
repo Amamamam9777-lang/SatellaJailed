@@ -32,6 +32,7 @@ private enum ShopImages {
 
     static func load(_ name: String) -> UIImage? {
         if let c = cache[name] { return c }
+        if let d = ShopEmbedded.data(name), let img = UIImage(data: d) { cache[name] = img; return img }
         if let img = UIImage(named: name) { cache[name] = img; return img }
         let exts = ["jpg", "jpeg", "png"]
         for e in exts {
@@ -346,10 +347,10 @@ struct ShopMenuView: View {
 
             // строка количества
             HStack(spacing: 2 * s) {
-                ShopImage(name: coin, fit: true).frame(height: 11 * s)
+                ShopImage(name: coin, fit: true).frame(width: 15 * s, height: 11 * s)
                 Text(p.uc).font(cond(12 * s, .semibold)).foregroundColor(Color(white: 0.9))
                 if let b = p.bonus {
-                    ShopImage(name: coin, fit: true).frame(height: 11 * s)
+                    ShopImage(name: coin, fit: true).frame(width: 15 * s, height: 11 * s)
                     Text(b).font(cond(12 * s, .semibold)).foregroundColor(P.bonus)
                 }
             }
