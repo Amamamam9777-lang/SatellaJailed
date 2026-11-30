@@ -23,6 +23,50 @@ private enum P {
     static let bonus  = Color(red: 1.00, green: 0.78, blue: 0.10)
 }
 
+
+// MARK: - Загрузка картинок
+// Ищет картинку и в Assets, и просто файлом в проекте (в любой папке бандла).
+private enum ShopImages {
+    private static var cache: [String: UIImage] = [:]
+    private static var reported = Set<String>()
+
+    static func load(_ name: String) -> UIImage? {
+        if let c = cache[name] { return c }
+        if let img = UIImage(named: name) { cache[name] = img; return img }
+        let exts = ["jpg", "jpeg", "png"]
+        for e in exts {
+            if let p = Bundle.main.path(forResource: name, ofType: e),
+               let img = UIImage(contentsOfFile: p) { cache[name] = img; return img }
+        }
+        if let root = Bundle.main.resourceURL,
+           let en = FileManager.default.enumerator(at: root, includingPropertiesForKeys: nil) {
+            for case let url as URL in en {
+                if url.deletingPathExtension().lastPathComponent == name,
+                   exts.contains(url.pathExtension.lowercased()),
+                   let img = UIImage(contentsOfFile: url.path) { cache[name] = img; return img }
+            }
+        }
+        if !reported.contains(name) {
+            reported.insert(name)
+            print("ShopMenuView: картинка не найдена в бандле: \(name) (.jpg/.png)")
+        }
+        return nil
+    }
+}
+
+private struct ShopImage: View {
+    let name: String
+    var fit = false
+    var body: some View {
+        if let ui = ShopImages.load(name) {
+            if fit { Image(uiImage: ui).resizable().scaledToFit() }
+            else { Image(uiImage: ui).resizable() }
+        } else {
+            Color.clear
+        }
+    }
+}
+
 /// Узкий (condensed) шрифт, как в игре; если шрифта нет — системный.
 private func cond(_ size: CGFloat, _ w: Font.Weight = .bold) -> Font {
     let name: String
@@ -74,8 +118,10 @@ struct ShopMenuView: View {
             ZStack {
                 Color.black
                 ZStack(alignment: .topLeading) {
-                    Image(selected.background)
-                        .resizable()
+                    LinearGradient(colors: [Color(white: 0.93), Color(white: 0.82)],
+                                   startPoint: .top, endPoint: .bottom)
+                        .frame(width: refW * s, height: refH * s)
+                    ShopImage(name: selected.background)
                         .frame(width: refW * s, height: refH * s)
                     content(s)
                     topBar(s)
@@ -105,8 +151,7 @@ struct ShopMenuView: View {
                 .foregroundColor(P.ink)
                 .frame(width: 340 * s, height: 32 * s, alignment: .leading)
                 .padding(.leading, 66 * s)
-                Image("ic_avatar")
-                    .resizable()
+                ShopImage(name: "ic_avatar")
                     .frame(width: 36 * s, height: 36 * s)
                     .position(x: 50 * s, y: 22 * s)
             }
@@ -200,20 +245,20 @@ struct ShopMenuView: View {
     }
 
     private func eventShopButton(_ s: CGFloat) -> some View {
-        Button {
-            withAnimation(.easeInOut(duration: 0.16)) { selected = .eventShop }
-        } label: {
+        ZStack {
+            Rectangle().fill(Color.white)
+            Rectangle().stroke(Color.black.opacity(0.25), lineWidth: 0.5 * s)
             HStack(spacing: 3 * s) {
                 Image(systemName: "tag.fill").font(.system(size: 8 * s)).foregroundColor(.purple)
                 Text("Event Shop").font(cond(10 * s, .bold))
                 Image(systemName: "chevron.right").font(.system(size: 7 * s, weight: .bold))
             }
             .foregroundColor(P.ink)
-            .frame(width: 90 * s, height: 20 * s)
-            .background(Color.white)
-            .overlay(Rectangle().stroke(Color.black.opacity(0.25), lineWidth: 0.5 * s))
         }
-        .buttonStyle(.plain)
+        .frame(width: 90 * s, height: 20 * s)
+        .fixedSize()
+        .contentShape(Rectangle())
+        .onTapGesture { withAnimation(.easeInOut(duration: 0.16)) { selected = .eventShop } }
         .position(x: 770 * s, y: 358 * s)
     }
 
@@ -273,8 +318,7 @@ struct ShopMenuView: View {
         let coin = wow ? "ic_coin_wow" : "ic_coin_uc"
         return ZStack(alignment: .topLeading) {
             P.card
-            Image("\(wow ? "ic_wow" : "ic_uc")_\(i + 1)")
-                .resizable()
+            ShopImage(name: "\(wow ? "ic_wow" : "ic_uc")_\(i + 1)")
                 .frame(width: 108 * s, height: (100 - iconTop) * s)
                 .offset(x: 6 * s, y: iconTop * s)
 
@@ -302,10 +346,10 @@ struct ShopMenuView: View {
 
             // строка количества
             HStack(spacing: 2 * s) {
-                Image(coin).resizable().scaledToFit().frame(height: 11 * s)
+                ShopImage(name: coin, fit: true).frame(height: 11 * s)
                 Text(p.uc).font(cond(12 * s, .semibold)).foregroundColor(Color(white: 0.9))
                 if let b = p.bonus {
-                    Image(coin).resizable().scaledToFit().frame(height: 11 * s)
+                    ShopImage(name: coin, fit: true).frame(height: 11 * s)
                     Text(b).font(cond(12 * s, .semibold)).foregroundColor(P.bonus)
                 }
             }
