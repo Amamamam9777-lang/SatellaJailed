@@ -13,7 +13,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: ubuntu
+    runs-on: windows
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
